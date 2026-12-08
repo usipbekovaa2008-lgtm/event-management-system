@@ -78,11 +78,6 @@ SELECT ROUND(AVG(rating), 2) AS орташа_баға,
        MAX(rating) AS ең_жоғары
 FROM feedback;
 
-SELECT COUNT(*) AS сатылған_билет,
-       COUNT(*) FILTER (WHERE status = 'Refunded') AS қайтарылған,
-       ROUND(100.0 * COUNT(*) FILTER (WHERE status = 'Refunded') / COUNT(*), 1) AS қайтару_пайызы
-FROM tickets;
-
 
 SELECT c.category_name,
        COUNT(e.event_id) AS іс_шара_саны,
@@ -264,18 +259,6 @@ LEFT JOIN registrations r
 GROUP BY p.participant_id, p.full_name
 ORDER BY тіркелу DESC;
 
-SELECT CASE
-           WHEN e.start_at - t.purchased_at > INTERVAL '30 days' THEN '1. 30 күннен ерте'
-           WHEN e.start_at - t.purchased_at > INTERVAL '14 days' THEN '2. 15–30 күн бұрын'
-           WHEN e.start_at - t.purchased_at > INTERVAL '7 days' THEN '3. 8–14 күн бұрын'
-           ELSE '4. Соңғы 7 күнде'
-       END AS сатып_алу_уақыты,
-       COUNT(*) AS билет_саны
-FROM tickets t
-JOIN ticket_types tt ON tt.ticket_type_id = t.ticket_type_id
-JOIN events e ON e.event_id = tt.event_id
-GROUP BY 1
-ORDER BY 1;
 
 SELECT f.rating,
        COUNT(*) AS саны,
@@ -310,16 +293,6 @@ WHERE e.status = 'Completed'
 GROUP BY c.category_name
 ORDER BY жалпы_бюджет DESC;
 
-SELECT EXTRACT(YEAR FROM p.paid_at) AS жыл,
-       EXTRACT(MONTH FROM p.paid_at) AS ай,
-       COUNT(*) AS төлем_саны,
-       SUM(p.amount) AS түсім
-FROM payments p
-WHERE p.status = 'Paid'
-GROUP BY EXTRACT(YEAR FROM p.paid_at),
-         EXTRACT(MONTH FROM p.paid_at)
-ORDER BY жыл, ай;
-
 SELECT s.company_name,
        SUM(es.amount) AS демеушілік_сомасы
 FROM sponsors s
@@ -327,15 +300,6 @@ JOIN event_sponsors es ON es.sponsor_id = s.sponsor_id
 GROUP BY s.company_name
 ORDER BY демеушілік_сомасы DESC;
 
-SELECT e.event_name,
-       COUNT(t.ticket_id) AS сатылған_билет
-FROM events e
-LEFT JOIN ticket_types tt ON tt.event_id = e.event_id
-LEFT JOIN tickets t ON t.ticket_type_id = tt.ticket_type_id
-                    AND t.status <> 'Refunded'
-WHERE e.status <> 'Cancelled'
-GROUP BY e.event_id, e.event_name
-ORDER BY сатылған_билет DESC;
 
 SELECT c.category_name,
        ROUND(AVG(f.rating), 2) AS орташа_баға,
